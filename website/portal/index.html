@@ -369,6 +369,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .mark{width:42px;height:35px;border-radius:0;background:var(--logo) center/contain no-repeat;flex:none}
 .bname{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px;letter-spacing:.04em;line-height:1;color:var(--navy)}
 :root[data-theme="dark"] .bname{color:var(--fg)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bname{color:var(--fg)}:root:not([data-theme="light"]) .btn.primary{background:var(--orange);border-color:var(--orange);color:#1a0d00}}
 .bar{border-top:3px solid var(--orange)}
 .tab[aria-current="page"]{border-bottom-color:var(--orange)}
 .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
