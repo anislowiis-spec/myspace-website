@@ -544,7 +544,9 @@ const L = {
     newShip: 'New shipment', client: 'Client', airRate: r => `Air freight (${r}/kg)`, seaRate: r => `Sea freight (${r}/kg)`, numBoxes: 'Number of boxes',
     readyInfo: (n, w) => `${n} packages in the warehouse · ${w}`, noReady: n => `${n} has no packages waiting in the warehouse. Receive some first.`,
     b_title: 'Billing', b_sub: 'Each shipment becomes an invoice when it leaves the warehouse. Every client has their own prices.',
-    rates: 'Prices by client', ratesHelp: 'Each client sees only their own prices, on their invoices. A new price applies to shipments created after you save it.', rAir: 'Air, per kg ($)', rSea: 'Sea, per kg ($)', rH: 'Handling, per package ($)', saveRates: 'Save', notSet: 'not set',
+    rates: 'Prices by client', ratesHelp: 'Each client sees only their own prices, on their invoices. A new price applies to shipments created after you save it.', rAir: 'Air, per kg ($)', rSea: 'Sea, per kg ($)', rH: 'Handling, per package ($)', rIqd: 'Dinar rate: IQD for $1', saveRates: 'Save', notSet: 'not set',
+    iqdHelp: 'Optional. Invoices also show the amount in Iraqi dinars at this rate. Unpaid invoices use the current rate; when you mark an invoice paid, its rate is kept.',
+    inIqd: (r) => `Total in Iraqi dinars (${r} IQD = $1)`, iqd: n => `${n} IQD`, e_iqd: 'The dinar rate must be a number above 0, or empty.',
     noRates: n => `Set the prices for ${n} first. Every client has their own prices.`, setPrices: 'Set prices', e_rates: 'Enter all three prices.', noClients: 'No clients yet. Approve a sign-up request first.',
     formula: 'Charge = weight (minimum 1 kg) × rate + handling × number of packages.', balByClient: 'Balance by client', invoices: 'Invoices',
     th_method: 'Method', th_packages: 'Packages', th_billed: 'Billed weight', th_amount: 'Amount', issuedWhenShipped: 'Issued when shipped',
@@ -686,7 +688,9 @@ const L = {
     newShip: 'شحنة جديدة', client: 'العميل', airRate: r => `شحن جوي (${r}/كغ)`, seaRate: r => `شحن بحري (${r}/كغ)`, numBoxes: 'عدد الصناديق',
     readyInfo: (n, w) => `${n} طرود في المستودع · ${w}`, noReady: n => `لا توجد طرود لـ${n} في المستودع حالياً. استلم بعض الطرود أولاً.`,
     b_title: 'الحسابات', b_sub: 'تتحول كل شحنة إلى فاتورة عند مغادرتها المستودع. لكل عميل أسعاره الخاصة.',
-    rates: 'الأسعار لكل عميل', ratesHelp: 'يرى كل عميل أسعاره فقط، في فواتيره. السعر الجديد يُطبَّق على الشحنات التي تُنشأ بعد حفظه.', rAir: 'جوي، لكل كغ ($)', rSea: 'بحري، لكل كغ ($)', rH: 'رسوم المناولة، لكل طرد ($)', saveRates: 'حفظ', notSet: 'غير محدد',
+    rates: 'الأسعار لكل عميل', ratesHelp: 'يرى كل عميل أسعاره فقط، في فواتيره. السعر الجديد يُطبَّق على الشحنات التي تُنشأ بعد حفظه.', rAir: 'جوي، لكل كغ ($)', rSea: 'بحري، لكل كغ ($)', rH: 'رسوم المناولة، لكل طرد ($)', rIqd: 'سعر الصرف: دينار لكل 1$', saveRates: 'حفظ', notSet: 'غير محدد',
+    iqdHelp: 'اختياري. تُظهر الفواتير المبلغ بالدينار العراقي أيضاً بهذا السعر. الفواتير غير المدفوعة تستخدم السعر الحالي، وعند تسجيل الفاتورة كمدفوعة يُحفظ سعرها.',
+    inIqd: (r) => `المجموع بالدينار العراقي (${r} دينار = 1$)`, iqd: n => `${n} دينار`, e_iqd: 'سعر الصرف يجب أن يكون رقماً أكبر من صفر، أو فارغاً.',
     noRates: n => `حدّد أسعار ${n} أولاً. لكل عميل أسعاره الخاصة.`, setPrices: 'تحديد الأسعار', e_rates: 'أدخل الأسعار الثلاثة.', noClients: 'لا يوجد عملاء بعد. وافق على طلب تسجيل أولاً.',
     formula: 'المبلغ = الوزن (1 كغ كحد أدنى) × السعر + رسوم المناولة × عدد الطرود.', balByClient: 'الرصيد حسب العميل', invoices: 'الفواتير',
     th_method: 'الطريقة', th_packages: 'الطرود', th_billed: 'الوزن المحتسب', th_amount: 'المبلغ', issuedWhenShipped: 'تصدر عند الشحن',
@@ -755,6 +759,9 @@ const svg = (k, cls = 'ti') => `<svg class="${cls}" viewBox="0 0 24 24" fill="no
 const fd = d => { if (!d) return '—'; const [, m, x] = d.split('-'); return (+x) + ' ' + t('months')[+m - 1]; };
 const fdEn = d => { if (!d) return '—'; const [, m, x] = d.split('-'); return L.en.months[+m - 1] + ' ' + (+x); };
 const date = d => LANG === 'ar' ? fd(d) : fdEn(d);
+const iqdRateOf = sh => sh.iqdRate ?? (S.clients.find(c => c.code === sh.client) || {}).iqdRate ?? null;
+const fmtIqd = n => t('iqd', Math.round(+n || 0).toLocaleString('en-US'));
+const iqdLine = (usd, rate) => rate ? `<div class="sm muted">${fmtIqd(usd * rate)}</div>` : '';
 const money = n => '$' + (+n || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const kg = n => (+n || 0).toFixed(1) + ' ' + t('kg');
 const sumW = list => list.reduce((a, p) => a + (+p.weight || 0), 0);
@@ -784,7 +791,7 @@ function seed() {
   const data = {
     settings: {requirePhoto: false},
     clients: [
-      {code: 'NUR', name: 'Al-Noor Express', nameAr: 'النور إكسبريس', city: 'Baghdad', cityAr: 'بغداد', phone: '+964 770 000 0101', rates: {air: 9, sea: 4, handling: 1.5}},
+      {code: 'NUR', name: 'Al-Noor Express', nameAr: 'النور إكسبريس', city: 'Baghdad', cityAr: 'بغداد', phone: '+964 770 000 0101', rates: {air: 9, sea: 4, handling: 1.5}, iqdRate: 1310},
       {code: 'BAB', name: 'Babylon Cargo', nameAr: 'بابل كارغو', city: 'Hillah', cityAr: 'الحلة', phone: '+964 780 000 0202', rates: {air: 8.5, sea: 3.5, handling: 1}},
       {code: 'TGR', name: 'Tigris Shipping', nameAr: 'دجلة للشحن', city: 'Basra', cityAr: 'البصرة', phone: '+964 750 000 0303', rates: {air: 10, sea: 4.5, handling: 2}},
     ],
@@ -1478,13 +1485,15 @@ function vBilling() {
             <label class="field"><span>${t('rAir')}</span><input id="pr-air-${c.code}" type="number" step="0.25" min="0" inputmode="decimal" value="${v(r.air)}"></label>
             <label class="field"><span>${t('rSea')}</span><input id="pr-sea-${c.code}" type="number" step="0.25" min="0" inputmode="decimal" value="${v(r.sea)}"></label>
             <label class="field"><span>${t('rH')}</span><input id="pr-h-${c.code}" type="number" step="0.25" min="0" inputmode="decimal" value="${v(r.handling)}"></label>
+            <label class="field"><span>${t('rIqd')}</span><input id="pr-iqd-${c.code}" type="number" step="1" min="0" inputmode="decimal" value="${v(c.iqdRate)}" placeholder="1310"></label>
             <button type="button" class="btn primary" data-action="savePricing" data-v="${c.code}">${t('saveRates')}</button>
           </div></div>`; }).join('') : `<p class="muted">${t('noClients')}</p>`}
         <p class="sm muted">${t('formula')}</p>
+        <p class="sm muted">${t('iqdHelp')}</p>
       </section>
       <section class="card">
         <h3>${t('balByClient')}</h3>
-        <ul class="feed">${S.clients.map(c => `<li><span class="txt"><span class="code">${c.code}</span>${esc(cName(c))}</span><b class="num">${money(balance(c.code))}</b></li>`).join('')}</ul>
+        <ul class="feed">${S.clients.map(c => `<li><span class="txt"><span class="code">${c.code}</span>${esc(cName(c))}</span><b class="num">${money(balance(c.code))}${iqdLine(balance(c.code), c.iqdRate)}</b></li>`).join('')}</ul>
       </section>
     </div>
     <section class="card">
@@ -1493,7 +1502,7 @@ function vBilling() {
         <thead><tr><th>${t('shipment')}</th><th>${t('th_client')}</th><th>${t('th_method')}</th><th class="num">${t('th_packages')}</th><th class="num">${t('th_billed')}</th><th class="num">${t('th_amount')}</th><th>${t('th_status')}</th><th></th></tr></thead>
         <tbody>${list.map(sh => { const c = charge(sh); const s = invoiceState(sh); return `<tr>
           <td class="mono">${sh.id}</td><td><span class="code">${sh.client}</span>${esc(clientName(sh.client))}</td><td>${t('m_' + sh.method)}</td>
-          <td class="num">${c.n}</td><td class="num">${kg(c.bill)}</td><td class="num">${money(c.total)}</td><td>${invPill(sh)}</td>
+          <td class="num">${c.n}</td><td class="num">${kg(c.bill)}</td><td class="num">${money(c.total)}${iqdLine(c.total, iqdRateOf(sh))}</td><td>${invPill(sh)}</td>
           <td>${s === 'draft' ? `<span class="sm muted">${t('issuedWhenShipped')}</span>` : `<div class="row" style="flex-wrap:nowrap"><button type="button" class="btn sm" data-action="doc" data-k="invoice" data-v="${sh.id}">${t('invoiceBtn')}</button><button type="button" class="btn sm" data-action="pay" data-v="${sh.id}">${sh.paid ? t('markUnpaid') : t('markPaid')}</button></div>`}</td></tr>`; }).join('')}</tbody>
       </table></div>
     </section>`;
@@ -1569,11 +1578,11 @@ function vCShipments() {
 }
 function vInvoices() {
   const list = S.shipments.filter(s => s.client === U.client).reverse();
-  return `${head(t('tab_invoices'), t('inv_sub', money(balance(U.client))), 'invoices')}
+  return `${head(t('tab_invoices'), t('inv_sub', money(balance(U.client)) + ((clientObj(U.client) || {}).iqdRate && balance(U.client) > 0 ? ' · ' + fmtIqd(balance(U.client) * clientObj(U.client).iqdRate) : '')), 'invoices')}
     <p class="sm muted">${t('payNote')}</p>
     <section class="card">${list.length ? `<div class="tbl"><table>
       <thead><tr><th>${t('th_invoice')}</th><th>${t('th_shipped')}</th><th>${t('th_method')}</th><th class="num">${t('th_packages')}</th><th class="num">${t('th_billed')}</th><th class="num">${t('th_rate')}</th><th class="num">${t('th_handling')}</th><th class="num">${t('th_amount')}</th><th>${t('th_status')}</th><th></th></tr></thead>
-      <tbody>${list.map(sh => { const c = charge(sh); return `<tr><td class="mono">${sh.id}</td><td>${date(sh.shipped)}</td><td>${t('m_' + sh.method)}</td><td class="num">${c.n}</td><td class="num">${kg(c.bill)}</td><td class="num">${t('perKg', money(c.rate))}</td><td class="num">${money(c.handling)}</td><td class="num"><b>${money(c.total)}</b></td><td>${invPill(sh)}</td><td>${invoiceState(sh) === 'draft' ? '' : `<button type="button" class="btn sm" data-action="doc" data-k="invoice" data-v="${sh.id}">${t('view')}</button>`}</td></tr>`; }).join('')}</tbody>
+      <tbody>${list.map(sh => { const c = charge(sh); return `<tr><td class="mono">${sh.id}</td><td>${date(sh.shipped)}</td><td>${t('m_' + sh.method)}</td><td class="num">${c.n}</td><td class="num">${kg(c.bill)}</td><td class="num">${t('perKg', money(c.rate))}</td><td class="num">${money(c.handling)}</td><td class="num"><b>${money(c.total)}</b>${iqdLine(c.total, iqdRateOf(sh))}</td><td>${invPill(sh)}</td><td>${invoiceState(sh) === 'draft' ? '' : `<button type="button" class="btn sm" data-action="doc" data-k="invoice" data-v="${sh.id}">${t('view')}</button>`}</td></tr>`; }).join('')}</tbody>
     </table></div>` : empty(t('noInvoicesC'))}</section>`;
 }
 
@@ -1684,6 +1693,7 @@ function docHTML(kind, sh) {
         <tr><td>${air ? t('airFreight') : t('seaFreight')} · ${sh.id}</td><td class="num">${kg(c.bill)}</td><td class="num">${t('perKg', money(c.rate))}</td><td class="num">${money(c.bill * c.rate)}</td></tr>
         <tr><td>${t('handlingLine')}</td><td class="num">${t('nPackages', c.n)}</td><td class="num">${money(c.hRate)}</td><td class="num">${money(c.handling)}</td></tr>
         <tr class="tot"><td colspan="3">${t('total')}</td><td class="num">${money(c.total)}</td></tr>
+        ${iqdRateOf(sh) ? `<tr><td colspan="3">${t('inIqd', (+iqdRateOf(sh)).toLocaleString('en-US'))}</td><td class="num"><b>${fmtIqd(c.total * iqdRateOf(sh))}</b></td></tr>` : ''}
       </tbody></table>
       <h3>${t('pkgsIn')}</h3>
       <table class="ptbl"><thead><tr><th class="num">#</th><th>${t('th_tracking')}</th><th>${t('th_customer')}</th><th>${t('th_item')}</th><th class="num">${t('th_weight')}</th></tr></thead><tbody>${pkgRows(false)}</tbody></table>
@@ -1883,13 +1893,16 @@ const A = {
     const v = id => { const x = $(id).value.trim(); return x === '' ? null : Math.max(0, parseFloat(x)); };
     const r = {air: v('pr-air-' + code), sea: v('pr-sea-' + code), handling: v('pr-h-' + code)};
     if ([r.air, r.sea, r.handling].some(x => x == null || isNaN(x))) { toast(t('e_rates'), true); return; }
+    const iqdRate = v('pr-iqd-' + code);
+    if (iqdRate != null && (isNaN(iqdRate) || iqdRate <= 0)) { toast(t('e_iqd'), true); return; }
     if (REAL) {
-      const {error} = await sb.from('clients').update({air_rate: r.air, sea_rate: r.sea, handling_rate: r.handling}).eq('code', code);
+      const {error} = await sb.from('clients').update({air_rate: r.air, sea_rate: r.sea, handling_rate: r.handling, iqd_rate: iqdRate}).eq('code', code);
       if (error) { console.error(error); toast(t('e_sync'), true); return; }
     }
-    c.rates = r; if (!REAL) save(); render(); toast(t('t_rates', cName(c)));
+    c.rates = r; c.iqdRate = iqdRate; if (!REAL) save(); render(); toast(t('t_rates', cName(c)));
   },
-  pay(b) { const snap = snapshot(), sh = S.shipments.find(s => s.id === b.dataset.v); sh.paid = !sh.paid; render(); toast(t('t_paid', sh.id, sh.paid), false, snap); },
+  pay(b) { const snap = snapshot(), sh = S.shipments.find(s => s.id === b.dataset.v); sh.paid = !sh.paid;
+    sh.iqdRate = sh.paid ? ((clientObj(sh.client) || {}).iqdRate ?? null) : null; render(); toast(t('t_paid', sh.id, sh.paid), false, snap); },
   addExpected() {
     const snap = snapshot();
     const r = addPkg($('at').value, $('ac').value, $('ad').value, $('av').value);
@@ -1993,13 +2006,13 @@ const toDb = {
     value: +p.value || 0, status: p.status, weight: p.weight ?? null, received: p.received || null, shipment: p.shipment || null,
     condition: p.condition || 'good', note: p.note || '', photos: p.photos || []}),
   shipments: s => ({id: s.id, client: s.client, method: s.method, boxes: s.boxes, status: s.status, created: s.created, shipped: s.shipped || null,
-    arrived: s.arrived || null, awb: s.awb || null, paid: !!s.paid, rate: s.rate ?? null, handling_rate: s.handlingRate ?? null}),
+    arrived: s.arrived || null, awb: s.awb || null, paid: !!s.paid, rate: s.rate ?? null, handling_rate: s.handlingRate ?? null, iqd_rate: s.iqdRate ?? null}),
   activity: l => ({id: l.id, d: l.d, client: l.client || null, k: l.k, p: l.p || {}}),
 };
 const fromDb = {
   packages: r => ({id: r.id, tracking: r.tracking, carrier: r.carrier, client: r.client, customer: r.customer, desc: r.description, value: +r.value,
     status: r.status, weight: r.weight == null ? null : +r.weight, received: r.received, shipment: r.shipment, condition: r.condition, note: r.note, photos: r.photos || []}),
-  shipments: r => { const o = {...r, rate: r.rate == null ? null : +r.rate, handlingRate: r.handling_rate == null ? null : +r.handling_rate}; delete o.handling_rate; delete o.updated_at; return o; },
+  shipments: r => { const o = {...r, rate: r.rate == null ? null : +r.rate, handlingRate: r.handling_rate == null ? null : +r.handling_rate, iqdRate: r.iqd_rate == null ? null : +r.iqd_rate}; delete o.handling_rate; delete o.iqd_rate; delete o.updated_at; return o; },
   activity: r => ({id: r.id, d: r.d, client: r.client, k: r.k, p: r.p || {}}),
 };
 const SRC = {packages: () => S.packages, shipments: () => S.shipments, activity: () => S.log};
@@ -2061,7 +2074,7 @@ async function loadAll() {
   S.shipments = sh.data.map(r => { const o = fromDb.shipments(r); delete o.updated_at; return o; });
   S.log = ac.data.map(fromDb.activity);
   S.clients = cl.data.map(c => ({code: c.code, name: c.name, nameAr: c.name_ar, city: c.city, cityAr: c.city_ar, phone: c.phone, email: c.email,
-    rates: c.air_rate == null ? null : {air: +c.air_rate, sea: +c.sea_rate, handling: +c.handling_rate}}));
+    rates: c.air_rate == null ? null : {air: +c.air_rate, sea: +c.sea_rate, handling: +c.handling_rate}, iqdRate: c.iqd_rate == null ? null : +c.iqd_rate}));
   if (st.data) { S.settings.requirePhoto = st.data.require_photo; S.nextShip = st.data.next_ship; }
   S.signups = pr.data.map(r => ({id: r.id, company: r.company, companyAr: r.company_ar, contact: r.contact, phone: r.phone, email: r.email, city: r.city,
     date: (r.created_at || '').slice(0, 10), status: r.status}));
