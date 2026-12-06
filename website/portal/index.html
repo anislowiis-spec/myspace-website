@@ -176,6 +176,7 @@ textarea{font-family:var(--mono);font-size:12.5px;min-height:96px;resize:vertica
 .pick .grow{flex:1;min-width:0}
 
 /* Activity feed */
+.rates-row{border-top:1px solid var(--line);padding:10px 0}.rates-row:first-of-type{border-top:0}.rates-name{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:6px}.rates-row .row{align-items:flex-end}.rates-row .field{flex:1 1 120px}
 .feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .feed li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
 .feed li:first-child{border-top:0}
@@ -488,7 +489,7 @@ const L = {
     tip_receive: ['Scan the barcode, type the tracking number, or tap Scan with camera.', 'Registered packages match their client automatically. Enter the weight and confirm.', 'Not registered? Read the suite code on the label and pick the client.', 'A handheld USB or Bluetooth barcode scanner also works. It types the number for you.'],
     tip_packages: ['Search by tracking number, customer or item.', 'Click a tracking number to see its full history and photos.'],
     tip_shipments: ['Pick a client, tick the packages, and create the shipment.', 'Print the packing list and box labels, then mark it shipped with the AWB or container number.', 'Mark it arrived when it reaches Iraq.'],
-    tip_billing: ['Set your rates once. Every shipment is billed when it leaves.', 'Open an invoice to print it or save it as PDF.', 'Mark invoices paid when the money arrives.'],
+    tip_billing: ['Set each client\'s prices once. Every shipment is billed when it leaves.', 'Open an invoice to print it or save it as PDF.', 'Mark invoices paid when the money arrives.'],
     tip_reports: ['Pick a month to see kilos shipped and money billed per client.', 'Packages waiting too long are listed at the bottom.'],
     tip_overview: ['Give your customers the address on this page, with your suite code.', 'These updates also reach you on WhatsApp.'],
     tip_cpackages: ['Register tracking numbers before they arrive. We match them to you instantly.', 'Have many? Paste them from Excel into Register many at once.', 'Click a tracking number to see photos and history.'],
@@ -539,8 +540,9 @@ const L = {
     sv_title: 'Shipments to Iraq', sv_sub: "Pick a client's packages, pack them, and send. The client sees every step.",
     newShip: 'New shipment', client: 'Client', airRate: r => `Air freight (${r}/kg)`, seaRate: r => `Sea freight (${r}/kg)`, numBoxes: 'Number of boxes',
     readyInfo: (n, w) => `${n} packages in the warehouse · ${w}`, noReady: n => `${n} has no packages waiting in the warehouse. Receive some first.`,
-    b_title: 'Billing', b_sub: 'Each shipment becomes an invoice when it leaves the warehouse. These rates are examples; set your own.',
-    rates: 'Your rates', rAir: 'Air, per kg ($)', rSea: 'Sea, per kg ($)', rH: 'Handling, per package ($)', saveRates: 'Save rates',
+    b_title: 'Billing', b_sub: 'Each shipment becomes an invoice when it leaves the warehouse. Every client has their own prices.',
+    rates: 'Prices by client', ratesHelp: 'Each client sees only their own prices, on their invoices. A new price applies to shipments created after you save it.', rAir: 'Air, per kg ($)', rSea: 'Sea, per kg ($)', rH: 'Handling, per package ($)', saveRates: 'Save', notSet: 'not set',
+    noRates: n => `Set the prices for ${n} first. Every client has their own prices.`, setPrices: 'Set prices', e_rates: 'Enter all three prices.', noClients: 'No clients yet. Approve a sign-up request first.',
     formula: 'Charge = weight (minimum 1 kg) × rate + handling × number of packages.', balByClient: 'Balance by client', invoices: 'Invoices',
     th_method: 'Method', th_packages: 'Packages', th_billed: 'Billed weight', th_amount: 'Amount', issuedWhenShipped: 'Issued when shipped',
     markPaid: 'Mark paid', markUnpaid: 'Mark unpaid', m_Air: 'Air', m_Sea: 'Sea',
@@ -562,7 +564,7 @@ const L = {
     t_recvNotified: n => `Received. ${n} was notified.`, t_recvFor: n => `Received for ${n}.`, t_held: 'Held as unknown. Assign it from the dashboard.',
     t_assigned: n => `Assigned to ${n}.`, t_selectOne: 'Select at least one package.', t_shipCreated: (id, n) => `${id} created for ${n}.`,
     t_awb: 'Enter the air waybill number.', t_cont: 'Enter the container number.', t_shipped: id => `${id} marked as shipped.`,
-    t_arrived: id => `${id} arrived in Iraq.`, t_rates: 'Rates saved.', t_paid: (id, p) => `${id} marked ${p ? 'paid' : 'unpaid'}.`,
+    t_arrived: id => `${id} arrived in Iraq.`, t_rates: n => `Prices saved for ${n}.`, t_paid: (id, p) => `${id} marked ${p ? 'paid' : 'unpaid'}.`,
     t_registered: 'Registered. We will match it when it arrives.', t_pasteOne: 'Paste at least one line.',
     t_bulk: (ok, bad) => `${ok} registered${bad ? `, ${bad} skipped (missing info or already registered)` : ''}.`,
     t_copied: 'Address copied.', t_selected: 'Address selected. Press Ctrl+C to copy.',
@@ -628,7 +630,7 @@ const L = {
     tip_receive: ['امسح الباركود، أو اكتب رقم التتبع، أو اضغط "المسح بالكاميرا".', 'الطرود المسجّلة تُطابَق مع عميلها تلقائياً. أدخل الوزن وأكّد الاستلام.', 'غير مسجّل؟ اقرأ رمز العميل على الملصق واختر العميل.', 'قارئ الباركود اليدوي (USB أو بلوتوث) يعمل أيضاً، فهو يكتب الرقم بدلاً منك.'],
     tip_packages: ['ابحث برقم التتبع أو اسم الزبون أو المحتوى.', 'اضغط على رقم التتبع لعرض السجل الكامل والصور.'],
     tip_shipments: ['اختر العميل، وحدّد الطرود، ثم أنشئ الشحنة.', 'اطبع قائمة التغليف وملصقات الصناديق، ثم سجّل الشحن مع رقم البوليصة أو الحاوية.', 'سجّل الوصول عندما تصل الشحنة إلى العراق.'],
-    tip_billing: ['ضع أسعارك مرة واحدة. كل شحنة تُفوتر عند مغادرتها.', 'افتح الفاتورة لطباعتها أو حفظها كـ PDF.', 'سجّل الفاتورة كمدفوعة عند وصول المبلغ.'],
+    tip_billing: ['ضع أسعار كل عميل مرة واحدة. كل شحنة تُفوتر عند مغادرتها.', 'افتح الفاتورة لطباعتها أو حفظها كـ PDF.', 'سجّل الفاتورة كمدفوعة عند وصول المبلغ.'],
     tip_reports: ['اختر شهراً لترى الكيلوغرامات المشحونة والمبالغ المفوترة لكل عميل.', 'الطرود التي تنتظر طويلاً تظهر في الأسفل.'],
     tip_overview: ['أعطِ زبائنك العنوان الموجود في هذه الصفحة مع رمزك.', 'هذه التحديثات تصلك أيضاً على واتساب.'],
     tip_cpackages: ['سجّل أرقام التتبع قبل وصولها لنطابقها معك فوراً.', 'لديك الكثير؟ الصقها من Excel في "تسجيل عدة طرود دفعة واحدة".', 'اضغط على رقم التتبع لعرض الصور والسجل.'],
@@ -679,8 +681,9 @@ const L = {
     sv_title: 'الشحنات إلى العراق', sv_sub: 'اختر طرود العميل، غلّفها، وأرسلها. يرى العميل كل خطوة.',
     newShip: 'شحنة جديدة', client: 'العميل', airRate: r => `شحن جوي (${r}/كغ)`, seaRate: r => `شحن بحري (${r}/كغ)`, numBoxes: 'عدد الصناديق',
     readyInfo: (n, w) => `${n} طرود في المستودع · ${w}`, noReady: n => `لا توجد طرود لـ${n} في المستودع حالياً. استلم بعض الطرود أولاً.`,
-    b_title: 'الحسابات', b_sub: 'تتحول كل شحنة إلى فاتورة عند مغادرتها المستودع. هذه الأسعار أمثلة، ضع أسعارك.',
-    rates: 'أسعارك', rAir: 'جوي، لكل كغ ($)', rSea: 'بحري، لكل كغ ($)', rH: 'رسوم المناولة، لكل طرد ($)', saveRates: 'حفظ الأسعار',
+    b_title: 'الحسابات', b_sub: 'تتحول كل شحنة إلى فاتورة عند مغادرتها المستودع. لكل عميل أسعاره الخاصة.',
+    rates: 'الأسعار لكل عميل', ratesHelp: 'يرى كل عميل أسعاره فقط، في فواتيره. السعر الجديد يُطبَّق على الشحنات التي تُنشأ بعد حفظه.', rAir: 'جوي، لكل كغ ($)', rSea: 'بحري، لكل كغ ($)', rH: 'رسوم المناولة، لكل طرد ($)', saveRates: 'حفظ', notSet: 'غير محدد',
+    noRates: n => `حدّد أسعار ${n} أولاً. لكل عميل أسعاره الخاصة.`, setPrices: 'تحديد الأسعار', e_rates: 'أدخل الأسعار الثلاثة.', noClients: 'لا يوجد عملاء بعد. وافق على طلب تسجيل أولاً.',
     formula: 'المبلغ = الوزن (1 كغ كحد أدنى) × السعر + رسوم المناولة × عدد الطرود.', balByClient: 'الرصيد حسب العميل', invoices: 'الفواتير',
     th_method: 'الطريقة', th_packages: 'الطرود', th_billed: 'الوزن المحتسب', th_amount: 'المبلغ', issuedWhenShipped: 'تصدر عند الشحن',
     markPaid: 'تسجيل كمدفوعة', markUnpaid: 'تسجيل كغير مدفوعة', m_Air: 'جوي', m_Sea: 'بحري',
@@ -702,7 +705,7 @@ const L = {
     t_recvNotified: n => `تم الاستلام وأُبلغ ${n}.`, t_recvFor: n => `تم الاستلام لصالح ${n}.`, t_held: 'تم حفظه كطرد مجهول. أسنده من لوحة التحكم.',
     t_assigned: n => `تم الإسناد إلى ${n}.`, t_selectOne: 'اختر طرداً واحداً على الأقل.', t_shipCreated: (id, n) => `تم إنشاء ${id} لصالح ${n}.`,
     t_awb: 'أدخل رقم بوليصة الشحن الجوي.', t_cont: 'أدخل رقم الحاوية.', t_shipped: id => `تم تسجيل ${id} كمشحونة.`,
-    t_arrived: id => `وصلت ${id} إلى العراق.`, t_rates: 'تم حفظ الأسعار.', t_paid: (id, p) => `تم تسجيل ${id} ${p ? 'كمدفوعة' : 'كغير مدفوعة'}.`,
+    t_arrived: id => `وصلت ${id} إلى العراق.`, t_rates: n => `تم حفظ أسعار ${n}.`, t_paid: (id, p) => `تم تسجيل ${id} ${p ? 'كمدفوعة' : 'كغير مدفوعة'}.`,
     t_registered: 'تم التسجيل. سنطابقه عند وصوله.', t_pasteOne: 'الصق سطراً واحداً على الأقل.',
     t_bulk: (ok, bad) => `تم تسجيل ${ok}${bad ? `، وتم تخطي ${bad} (معلومات ناقصة أو مسجّل مسبقاً)` : ''}.`,
     t_copied: 'تم نسخ العنوان.', t_selected: 'تم تحديد العنوان. اضغط Ctrl+C للنسخ.',
@@ -777,11 +780,10 @@ function seed() {
   const data = {
     settings: {requirePhoto: false},
     clients: [
-      {code: 'NUR', name: 'Al-Noor Express', nameAr: 'النور إكسبريس', city: 'Baghdad', cityAr: 'بغداد', phone: '+964 770 000 0101'},
-      {code: 'BAB', name: 'Babylon Cargo', nameAr: 'بابل كارغو', city: 'Hillah', cityAr: 'الحلة', phone: '+964 780 000 0202'},
-      {code: 'TGR', name: 'Tigris Shipping', nameAr: 'دجلة للشحن', city: 'Basra', cityAr: 'البصرة', phone: '+964 750 000 0303'},
+      {code: 'NUR', name: 'Al-Noor Express', nameAr: 'النور إكسبريس', city: 'Baghdad', cityAr: 'بغداد', phone: '+964 770 000 0101', rates: {air: 9, sea: 4, handling: 1.5}},
+      {code: 'BAB', name: 'Babylon Cargo', nameAr: 'بابل كارغو', city: 'Hillah', cityAr: 'الحلة', phone: '+964 780 000 0202', rates: {air: 8.5, sea: 3.5, handling: 1}},
+      {code: 'TGR', name: 'Tigris Shipping', nameAr: 'دجلة للشحن', city: 'Basra', cityAr: 'البصرة', phone: '+964 750 000 0303', rates: {air: 10, sea: 4.5, handling: 2}},
     ],
-    pricing: {air: 9, sea: 4, handling: 1.5},
     nextShip: 1045,
     signups: [{id: 'REQ-1', company: 'Zagros Logistics', companyAr: 'زاگروس للخدمات اللوجستية', contact: 'Karwan M.', phone: '+964 750 000 0404', email: 'ops@zagros.example', city: 'Erbil', date: '2026-12-02', status: 'pending'}],
     packages: [
@@ -889,12 +891,15 @@ function drawSample(kind, p) {
   return c.toDataURL('image/jpeg', 0.8);
 }
 
-const blank = () => ({settings: {requirePhoto: false}, clients: [], pricing: {air: 9, sea: 4, handling: 1.5}, nextShip: 1001, signups: [], packages: [], shipments: [], log: []});
+const blank = () => ({settings: {requirePhoto: false}, clients: [], nextShip: 1001, signups: [], packages: [], shipments: [], log: []});
 let S;
 if (REAL) S = blank();
 else { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } }
 if (!S || !S.packages) S = seed();
 if (!S.settings) S.settings = {requirePhoto: false};
+if (!REAL && S.pricing) { S.clients.forEach(c => { if (!c.rates) c.rates = {...S.pricing}; }); delete S.pricing; }
+/* Older demo shipments get the prices they were billed with, so editing a client's price never changes them */
+if (!REAL) S.shipments.forEach(sh => { const r = (S.clients.find(c => c.code === sh.client) || {}).rates; if (sh.rate == null && r) { sh.rate = sh.method === 'Air' ? r.air : r.sea; sh.handlingRate = r.handling; } });
 if (!S.signups) S.signups = [{id: 'REQ-1', company: 'Zagros Logistics', companyAr: 'زاگروس للخدمات اللوجستية', contact: 'Karwan M.', phone: '+964 750 000 0404', email: 'ops@zagros.example', city: 'Erbil', date: '2026-12-02', status: 'pending'}];
 let warnedFull = false;
 function save() {
@@ -931,13 +936,16 @@ const clientObj = code => S.clients.find(c => c.code === code);
 const cName = c => c ? (LANG === 'ar' ? c.nameAr || c.name : c.name) : t('unassigned');
 const clientName = code => cName(clientObj(code));
 const cCity = c => LANG === 'ar' ? c.cityAr || c.city : c.city;
+const hasRates = c => !!(c && c.rates && [c.rates.air, c.rates.sea, c.rates.handling].every(v => v != null && v !== ''));
 const pkgsOf = sh => S.packages.filter(p => p.shipment === sh.id);
 function charge(sh) {
   const ps = pkgsOf(sh), w = sumW(ps);
   const bill = Math.max(1, Math.round(w * 10) / 10);
-  const rate = sh.method === 'Air' ? S.pricing.air : S.pricing.sea;
-  const handling = ps.length * S.pricing.handling;
-  return {n: ps.length, w, bill, rate, handling, total: bill * rate + handling};
+  const r = (clientObj(sh.client) || {}).rates || {};
+  const rate = +(sh.rate ?? (sh.method === 'Air' ? r.air : r.sea)) || 0;
+  const hRate = +(sh.handlingRate ?? r.handling) || 0;
+  const handling = ps.length * hRate;
+  return {n: ps.length, w, bill, rate, hRate, handling, total: bill * rate + handling};
 }
 const invoiceState = sh => sh.status === 'packing' ? 'draft' : (sh.paid ? 'paid' : 'unpaid');
 const invPill = sh => { const s = invoiceState(sh); return pill(t('inv_' + s), {draft: '--muted', paid: '--ok', unpaid: '--warn'}[s]); };
@@ -1434,16 +1442,17 @@ function shipCard(sh, isW) {
 function vShipments() {
   const ready = S.packages.filter(p => p.client === U.newShip && p.status === 'received');
   const list = [...S.shipments].reverse();
+  const nsClient = clientObj(U.newShip), nsRates = hasRates(nsClient) ? nsClient.rates : null;
   return `
     ${head(t('sv_title'), t('sv_sub'), 'shipments')}
     <section class="card">
       <h3>${t('newShip')}</h3>
       <div class="row">
         <label class="field"><span>${t('client')}</span><select id="nsc" data-change="nsc">${clientOptions(U.newShip)}</select></label>
-        <label class="field"><span>${t('method')}</span><select id="nsm"><option value="Air">${t('airRate', money(S.pricing.air))}</option><option value="Sea">${t('seaRate', money(S.pricing.sea))}</option></select></label>
+        <label class="field"><span>${t('method')}</span><select id="nsm">${nsRates ? `<option value="Air">${t('airRate', money(nsRates.air))}</option><option value="Sea">${t('seaRate', money(nsRates.sea))}</option>` : `<option value="Air">${t('m_Air')}</option><option value="Sea">${t('m_Sea')}</option>`}</select></label>
         <label class="field"><span>${t('numBoxes')}</span><input id="nsb" type="number" min="1" value="1"></label>
       </div>
-      ${ready.length ? `<div class="pick">${ready.map(p => `<label><input type="checkbox" class="nsp" value="${p.id}" checked><span class="grow"><span class="mono">${esc(p.tracking)}</span> · ${bdi(p.customer)} · ${bdi(p.desc)}</span><span class="num muted">${kg(p.weight)}</span></label>`).join('')}</div>
+      ${nsClient && !nsRates ? `<div class="row" style="justify-content:space-between;align-items:center"><span class="muted">${t('noRates', esc(cName(nsClient)))}</span><button type="button" class="btn primary" data-action="go" data-v="billing">${t('setPrices')}</button></div>` : ready.length ? `<div class="pick">${ready.map(p => `<label><input type="checkbox" class="nsp" value="${p.id}" checked><span class="grow"><span class="mono">${esc(p.tracking)}</span> · ${bdi(p.customer)} · ${bdi(p.desc)}</span><span class="num muted">${kg(p.weight)}</span></label>`).join('')}</div>
         <div class="row" style="justify-content:space-between;align-items:center"><span class="muted">${t('readyInfo', ready.length, kg(sumW(ready)))}</span><button type="button" class="btn primary" data-action="createShip">${t('createShipment')}</button></div>`
         : empty(t('noReady', esc(clientName(U.newShip))), {a: 'go', v: 'receive', l: t('goReceive')})}
     </section>
@@ -1458,12 +1467,15 @@ function vBilling() {
     <div class="grid2">
       <section class="card">
         <h3>${t('rates')}</h3>
-        <div class="row">
-          <label class="field"><span>${t('rAir')}</span><input id="pr-air" type="number" step="0.5" min="0" value="${S.pricing.air}"></label>
-          <label class="field"><span>${t('rSea')}</span><input id="pr-sea" type="number" step="0.5" min="0" value="${S.pricing.sea}"></label>
-          <label class="field"><span>${t('rH')}</span><input id="pr-h" type="number" step="0.25" min="0" value="${S.pricing.handling}"></label>
-        </div>
-        <div><button type="button" class="btn primary" data-action="savePricing">${t('saveRates')}</button></div>
+        <p class="sm muted">${t('ratesHelp')}</p>
+        ${S.clients.length ? S.clients.map(c => { const r = c.rates || {}, v = x => x == null ? '' : x; return `<div class="rates-row">
+          <div class="rates-name"><span class="code">${c.code}</span>${esc(cName(c))}${hasRates(c) ? '' : ` <span class="pill" style="--c:var(--warn)">${t('notSet')}</span>`}</div>
+          <div class="row">
+            <label class="field"><span>${t('rAir')}</span><input id="pr-air-${c.code}" type="number" step="0.25" min="0" inputmode="decimal" value="${v(r.air)}"></label>
+            <label class="field"><span>${t('rSea')}</span><input id="pr-sea-${c.code}" type="number" step="0.25" min="0" inputmode="decimal" value="${v(r.sea)}"></label>
+            <label class="field"><span>${t('rH')}</span><input id="pr-h-${c.code}" type="number" step="0.25" min="0" inputmode="decimal" value="${v(r.handling)}"></label>
+            <button type="button" class="btn primary" data-action="savePricing" data-v="${c.code}">${t('saveRates')}</button>
+          </div></div>`; }).join('') : `<p class="muted">${t('noClients')}</p>`}
         <p class="sm muted">${t('formula')}</p>
       </section>
       <section class="card">
@@ -1665,7 +1677,7 @@ function docHTML(kind, sh) {
       <div class="pgrid">${to(t('billTo'))}${via}<div class="stamp stamp-${st}">${t(st + 'Stamp')}</div></div>
       <table class="ptbl"><thead><tr><th>${t('description')}</th><th class="num">${t('qty')}</th><th class="num">${t('rate')}</th><th class="num">${t('amount')}</th></tr></thead><tbody>
         <tr><td>${air ? t('airFreight') : t('seaFreight')} · ${sh.id}</td><td class="num">${kg(c.bill)}</td><td class="num">${t('perKg', money(c.rate))}</td><td class="num">${money(c.bill * c.rate)}</td></tr>
-        <tr><td>${t('handlingLine')}</td><td class="num">${t('nPackages', c.n)}</td><td class="num">${money(S.pricing.handling)}</td><td class="num">${money(c.handling)}</td></tr>
+        <tr><td>${t('handlingLine')}</td><td class="num">${t('nPackages', c.n)}</td><td class="num">${money(c.hRate)}</td><td class="num">${money(c.handling)}</td></tr>
         <tr class="tot"><td colspan="3">${t('total')}</td><td class="num">${money(c.total)}</td></tr>
       </tbody></table>
       <h3>${t('pkgsIn')}</h3>
@@ -1827,8 +1839,11 @@ const A = {
   createShip() {
     const ids = [...document.querySelectorAll('.nsp:checked')].map(i => i.value);
     if (!ids.length) { toast(t('t_selectOne'), true); return; }
-    const snap = snapshot();
-    const sh = {id: 'SH-' + S.nextShip++, client: U.newShip, method: $('nsm').value, boxes: Math.max(1, parseInt($('nsb').value) || 1), status: 'packing', created: TODAY, paid: false};
+    const cl = clientObj(U.newShip);
+    if (!hasRates(cl)) { toast(t('noRates', cName(cl)), true); return; }
+    const snap = snapshot(), method = $('nsm').value;
+    const sh = {id: 'SH-' + S.nextShip++, client: U.newShip, method, boxes: Math.max(1, parseInt($('nsb').value) || 1), status: 'packing', created: TODAY, paid: false,
+      rate: method === 'Air' ? cl.rates.air : cl.rates.sea, handlingRate: cl.rates.handling};
     S.shipments.push(sh);
     S.packages.forEach(p => { if (ids.includes(p.id)) { p.status = 'packed'; p.shipment = sh.id; } });
     const c = charge(sh);
@@ -1858,9 +1873,16 @@ const A = {
   lbGo(b) { U.lb.i = +b.dataset.i; renderLb(); const nb = document.querySelector(`.lb-strip [data-i="${U.lb.i}"]`); if (nb) nb.focus(); },
   lbStep(b) { const d = +b.dataset.v; lbStep(d); const nb = document.querySelector(`#lb [data-action="lbStep"][data-v="${d}"]`); if (nb) nb.focus(); },
   lbClose() { closeLb(); },
-  savePricing() {
-    const v = id => Math.max(0, parseFloat($(id).value) || 0);
-    S.pricing = {air: v('pr-air'), sea: v('pr-sea'), handling: v('pr-h')}; render(); toast(t('t_rates'));
+  async savePricing(b) {
+    const code = b.dataset.v, c = clientObj(code);
+    const v = id => { const x = $(id).value.trim(); return x === '' ? null : Math.max(0, parseFloat(x)); };
+    const r = {air: v('pr-air-' + code), sea: v('pr-sea-' + code), handling: v('pr-h-' + code)};
+    if ([r.air, r.sea, r.handling].some(x => x == null || isNaN(x))) { toast(t('e_rates'), true); return; }
+    if (REAL) {
+      const {error} = await sb.from('clients').update({air_rate: r.air, sea_rate: r.sea, handling_rate: r.handling}).eq('code', code);
+      if (error) { console.error(error); toast(t('e_sync'), true); return; }
+    }
+    c.rates = r; if (!REAL) save(); render(); toast(t('t_rates', cName(c)));
   },
   pay(b) { const snap = snapshot(), sh = S.shipments.find(s => s.id === b.dataset.v); sh.paid = !sh.paid; render(); toast(t('t_paid', sh.id, sh.paid), false, snap); },
   addExpected() {
@@ -1966,20 +1988,20 @@ const toDb = {
     value: +p.value || 0, status: p.status, weight: p.weight ?? null, received: p.received || null, shipment: p.shipment || null,
     condition: p.condition || 'good', note: p.note || '', photos: p.photos || []}),
   shipments: s => ({id: s.id, client: s.client, method: s.method, boxes: s.boxes, status: s.status, created: s.created, shipped: s.shipped || null,
-    arrived: s.arrived || null, awb: s.awb || null, paid: !!s.paid}),
+    arrived: s.arrived || null, awb: s.awb || null, paid: !!s.paid, rate: s.rate ?? null, handling_rate: s.handlingRate ?? null}),
   activity: l => ({id: l.id, d: l.d, client: l.client || null, k: l.k, p: l.p || {}}),
 };
 const fromDb = {
   packages: r => ({id: r.id, tracking: r.tracking, carrier: r.carrier, client: r.client, customer: r.customer, desc: r.description, value: +r.value,
     status: r.status, weight: r.weight == null ? null : +r.weight, received: r.received, shipment: r.shipment, condition: r.condition, note: r.note, photos: r.photos || []}),
-  shipments: r => ({...r, updated_at: undefined}),
+  shipments: r => { const o = {...r, rate: r.rate == null ? null : +r.rate, handlingRate: r.handling_rate == null ? null : +r.handling_rate}; delete o.handling_rate; delete o.updated_at; return o; },
   activity: r => ({id: r.id, d: r.d, client: r.client, k: r.k, p: r.p || {}}),
 };
 const SRC = {packages: () => S.packages, shipments: () => S.shipments, activity: () => S.log};
 function dbRows() {
   const out = {};
   for (const k of Object.keys(toDb)) out[k] = new Map(SRC[k]().filter(x => x.id).map(x => [x.id, JSON.stringify(toDb[k](x))]));
-  out.settings = JSON.stringify({require_photo: !!S.settings.requirePhoto, pricing: S.pricing, next_ship: S.nextShip});
+  out.settings = JSON.stringify({require_photo: !!S.settings.requirePhoto, next_ship: S.nextShip});
   return out;
 }
 let base = null, syncChain = Promise.resolve();
@@ -2033,8 +2055,9 @@ async function loadAll() {
   S.packages = pk.data.map(fromDb.packages);
   S.shipments = sh.data.map(r => { const o = fromDb.shipments(r); delete o.updated_at; return o; });
   S.log = ac.data.map(fromDb.activity);
-  S.clients = cl.data.map(c => ({code: c.code, name: c.name, nameAr: c.name_ar, city: c.city, cityAr: c.city_ar, phone: c.phone, email: c.email}));
-  if (st.data) { S.settings.requirePhoto = st.data.require_photo; S.pricing = st.data.pricing; S.nextShip = st.data.next_ship; }
+  S.clients = cl.data.map(c => ({code: c.code, name: c.name, nameAr: c.name_ar, city: c.city, cityAr: c.city_ar, phone: c.phone, email: c.email,
+    rates: c.air_rate == null ? null : {air: +c.air_rate, sea: +c.sea_rate, handling: +c.handling_rate}}));
+  if (st.data) { S.settings.requirePhoto = st.data.require_photo; S.nextShip = st.data.next_ship; }
   S.signups = pr.data.map(r => ({id: r.id, company: r.company, companyAr: r.company_ar, contact: r.contact, phone: r.phone, email: r.email, city: r.city,
     date: (r.created_at || '').slice(0, 10), status: r.status}));
   if (!S.clients.some(c => c.code === U.newShip)) U.newShip = S.clients[0] ? S.clients[0].code : '';
