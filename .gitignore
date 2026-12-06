@@ -6,6 +6,7 @@
 !/website/
 !/supabase/
 !/.github/
+!/portal-setup/
 
 # never upload local secrets or tool caches
 supabase/.branches
