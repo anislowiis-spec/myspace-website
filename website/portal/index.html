@@ -548,7 +548,7 @@ const L = {
     c_expected_sub: 'Registered, not arrived yet', c_inw_sub: w => `${w} waiting or being packed`, c_onway: 'On the way',
     c_onway_sub: n => `${n} packages to Iraq`, c_balance: 'Balance due', c_balance_sub: 'Unpaid invoices',
     addrTitle: 'Your warehouse address', addrHelp: c => `Give this to your customers. The suite code <b>${c}</b> tells us the package is yours.`,
-    addrNote: 'Example address. Your real warehouse address goes here.', copyAddr: 'Copy address', latest: 'Latest updates',
+    addrNote: 'Always include the suite code, or we cannot tell the package is yours.', copyAddr: 'Copy address', latest: 'Latest updates',
     waNote: p => `You also get these on WhatsApp at ${p}.`, noUpdates: 'No updates yet.',
     cp_title: 'My packages', cp_sub: 'Register tracking numbers before they arrive so we match them to you right away.',
     regOne: 'Register a package', trackingNo: 'Tracking number', whoOrdered: 'Who ordered it', egItem: 'e.g. Running shoes',
@@ -688,7 +688,7 @@ const L = {
     c_expected_sub: 'مسجّلة، لم تصل بعد', c_inw_sub: w => `${w} بانتظار التغليف أو قيد التغليف`, c_onway: 'في الطريق',
     c_onway_sub: n => `${n} طرود متجهة إلى العراق`, c_balance: 'الرصيد المستحق', c_balance_sub: 'فواتير غير مدفوعة',
     addrTitle: 'عنوان مستودعك', addrHelp: c => `أعطِ هذا العنوان لزبائنك. رمز العميل <b>${c}</b> يخبرنا أن الطرد لك.`,
-    addrNote: 'عنوان تجريبي. يوضع هنا عنوان مستودعك الحقيقي.', copyAddr: 'نسخ العنوان', latest: 'آخر التحديثات',
+    addrNote: 'أضف رمز العميل دائماً، وإلا لن نعرف أن الطرد لك.', copyAddr: 'نسخ العنوان', latest: 'آخر التحديثات',
     waNote: p => `تصلك هذه التحديثات أيضاً على واتساب على الرقم ${p}.`, noUpdates: 'لا توجد تحديثات بعد.',
     cp_title: 'طرودي', cp_sub: 'سجّل أرقام التتبع قبل وصول الطرود لنطابقها معك فوراً.',
     regOne: 'تسجيل طرد', trackingNo: 'رقم التتبع', whoOrdered: 'من طلبه', egItem: 'مثال: حذاء رياضي',
@@ -874,8 +874,8 @@ function drawSample(kind, p) {
     g.fillStyle = '#111'; g.font = 'bold 22px monospace'; g.fillText('SHIP TO', 95, 85);
     g.font = '19px monospace';
     g.fillText((p.customer || '?').toUpperCase(), 95, 120);
-    g.fillText('4100 COMMERCE DR, SUITE ' + (p.client || '??'), 95, 148);
-    g.fillText('WILMINGTON DE 19801', 95, 176);
+    g.fillText('1417 CEDARBIRD DR, SUITE ' + (p.client || '??'), 95, 148);
+    g.fillText('LITTLE ELM TX 75068-8562', 95, 176);
     bars(95, 205, 450, 130);
     g.font = '17px monospace'; g.fillText(p.tracking, 95, 370);
   } else {
@@ -1502,7 +1502,7 @@ function vOverview() {
       <section class="card">
         <h3>${t('addrTitle')}</h3>
         <p class="sm muted">${t('addrHelp', `<bdi>${c.code}</bdi>`)}</p>
-        <div class="label" id="addr" dir="ltr" lang="en"><div class="to">Ship to</div>[Customer's full name]<br>4100 Commerce Dr, <mark>Suite ${c.code}</mark><br>Wilmington, DE 19801<br>United States</div>
+        <div class="label" id="addr" dir="ltr" lang="en"><div class="to">Ship to</div>[Customer's full name]<br>1417 Cedarbird Dr, <mark>Suite ${c.code}</mark><br>Little Elm, TX 75068-8562<br>United States</div>
         <div class="row" style="justify-content:space-between;align-items:center"><span class="sm muted">${t('addrNote')}</span><button type="button" class="btn sm" data-action="copyAddr">${t('copyAddr')}</button></div>
       </section>
       <section class="card">
@@ -1648,7 +1648,7 @@ function renderModal() {
   el.hidden = false;
 }
 
-const WH_ADDR = '4100 Commerce Dr · Wilmington, DE 19801 · USA';
+const WH_ADDR = '1417 Cedarbird Dr · Little Elm, TX 75068-8562 · USA';
 function letterhead(title, meta) {
   return `<header class="phead"><div class="pbrand"><span class="mark" aria-hidden="true"></span><div><b>MYSPACE</b><div class="psm" dir="ltr">${WH_ADDR}</div></div></div>
     <div class="pmeta"><h1>${title}</h1>${meta.map(([k, v]) => `<div><span>${k}</span> <b>${v}</b></div>`).join('')}</div></header>`;
@@ -1688,7 +1688,7 @@ function docHTML(kind, sh) {
   }
   /* Box labels: always English, left to right, with the client's Arabic name too */
   return Array.from({length: sh.boxes}, (_, i) => `<article class="paper plabel" dir="ltr" lang="en">
-    <div class="lrow"><div><div class="plbl">From</div>MySpace Warehouse<br>4100 Commerce Dr<br>Wilmington, DE 19801, USA</div><div class="lbox">BOX<b>${i + 1} / ${sh.boxes}</b></div></div>
+    <div class="lrow"><div><div class="plbl">From</div>MySpace Warehouse<br>1417 Cedarbird Dr<br>Little Elm, TX 75068-8562, USA</div><div class="lbox">BOX<b>${i + 1} / ${sh.boxes}</b></div></div>
     <div><div class="plbl">Ship to</div><div class="lto">${esc(cl.name)}<br><span lang="ar" dir="rtl">${esc(cl.nameAr || '')}</span><br>${esc(cl.city)}, Iraq · ${esc(cl.phone)}</div></div>
     <div class="lbig">${cl.code}</div>
     <div class="lrow"><div>SHIPMENT <b>${sh.id}</b></div><div>${air ? 'AIR' : 'SEA'} FREIGHT</div><div>${c.n} PKGS · ${c.w.toFixed(1)} KG TOTAL</div></div>
