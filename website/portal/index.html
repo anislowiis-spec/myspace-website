@@ -434,6 +434,8 @@ const bdi = s => `<bdi>${esc(s)}</bdi>`;
 /* ---------- Translations ---------- */
 function arPhotos(n) { return n === 1 ? 'صورة واحدة' : n === 2 ? 'صورتان' : n <= 10 ? `${n} صور` : `${n} صورة`; }
 function arDays(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يوماً`; }
+/* Warehouse WhatsApp: clients message the warehouse here (the portal itself sends email, not WhatsApp) */
+const WA = '<a href="https://wa.me/12812531244" target="_blank" rel="noopener" dir="ltr"><bdi>+1 281 253 1244</bdi></a>';
 const L = {
   en: {
     months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
@@ -456,9 +458,9 @@ const L = {
     su_btn: 'Send request', backSignin: 'Back to sign in', haveAcc: 'Already have an account?',
     e_company: 'Enter your company name.', e_contact: 'Enter your name.', e_phone: 'Enter a WhatsApp number.', e_email: 'Enter a valid email.',
     e_city: 'Enter your city.', e_pass: 'The password needs at least 8 characters.', e_pass2: 'The two passwords are not the same.', e_emailUsed: 'There is already an account request with this email.',
-    st_pending_t: 'Request sent', st_pending: n => `Thank you. MySpace will review your request, usually within one working day, and message you on WhatsApp at ${n}.`,
+    st_pending_t: 'Request sent', st_pending: () => `Thank you. MySpace will review your request, usually within one working day, and email you when it is approved. Questions? WhatsApp us at ${WA}.`,
     st_approved_t: 'Your account is approved', st_approved: c => `Your suite code is <b>${c}</b>. Your customers put it on every order they send to the warehouse.`, goPortal: 'Open my portal',
-    st_rejected_t: 'Request not approved', st_rejected: 'Please contact MySpace on WhatsApp for details.',
+    st_rejected_t: 'Request not approved', st_rejected: `Please contact MySpace on WhatsApp at ${WA} for details.`,
     st_demo: 'Demo: sign in as warehouse staff to approve or decline this request.',
     req_title: 'New client requests', req_sub: 'Approving creates the account and gives the client a suite code.', suiteCode: 'Suite code',
     approve: 'Approve', decline: 'Decline', requested: 'Requested', contactL: 'Contact',
@@ -491,7 +493,7 @@ const L = {
     tip_shipments: ['Pick a client, tick the packages, and create the shipment.', 'Print the packing list and box labels, then mark it shipped with the AWB or container number.', 'Mark it arrived when it reaches Iraq.'],
     tip_billing: ['Set each client\'s prices once. Every shipment is billed when it leaves.', 'Open an invoice to print it or save it as PDF.', 'Mark invoices paid when the money arrives.'],
     tip_reports: ['Pick a month to see kilos shipped and money billed per client.', 'Packages waiting too long are listed at the bottom.'],
-    tip_overview: ['Give your customers the address on this page, with your suite code.', 'These updates also reach you on WhatsApp.'],
+    tip_overview: ['Give your customers the address on this page, with your suite code.', `Questions about a package? WhatsApp the warehouse at ${WA}.`],
     tip_cpackages: ['Register tracking numbers before they arrive. We match them to you instantly.', 'Have many? Paste them from Excel into Register many at once.', 'Click a tracking number to see photos and history.'],
     tip_cshipments: ['Each shipment shows its progress and packing list.', 'Open the invoice from here or from the Invoices tab.'],
     tip_invoices: ['Your balance is the total of unpaid invoices.', 'Click View to print an invoice or save it as PDF.'],
@@ -519,7 +521,7 @@ const L = {
     th_onway: 'On the way', th_balance: 'Balance due', createShipment: 'Create shipment',
     attn: 'Needs attention: unknown packages', th_tracking: 'Tracking', th_received: 'Received', nameOnLabel: 'Name on label',
     assignTo: 'Assign to client', assign: 'Assign', noUnknown: 'No unknown packages. Every package has an owner.',
-    msgsTitle: 'Messages sent to clients', msgsSub: 'In the real system these go out automatically by WhatsApp.', internal: 'Internal',
+    msgsTitle: 'Messages sent to clients', msgsSub: 'Clients see these updates in their portal. They are not sent by WhatsApp or email.', internal: 'Internal',
     r_title: 'Receive packages', r_sub: 'Scan the barcode or type the tracking number. Pre-registered packages match to their client automatically.',
     r_ph: 'Scan or type tracking number', find: 'Find', tryOne: 'Try an expected one:', aNew: 'a new number',
     matchFound: n => `Match found: ${n}`, customer: 'Customer', item: 'Item', declared: 'Declared value', carrier: 'Carrier',
@@ -551,7 +553,7 @@ const L = {
     c_onway_sub: n => `${n} packages to Iraq`, c_balance: 'Balance due', c_balance_sub: 'Unpaid invoices',
     addrTitle: 'Your warehouse address', addrHelp: c => `Give this to your customers. The suite code <b>${c}</b> tells us the package is yours.`,
     addrNote: 'Always include the suite code, or we cannot tell the package is yours.', copyAddr: 'Copy address', latest: 'Latest updates',
-    waNote: p => `You also get these on WhatsApp at ${p}.`, noUpdates: 'No updates yet.',
+    waNote: () => `Questions? WhatsApp the warehouse at ${WA}.`, noUpdates: 'No updates yet.',
     cp_title: 'My packages', cp_sub: 'Register tracking numbers before they arrive so we match them to you right away.',
     regOne: 'Register a package', trackingNo: 'Tracking number', whoOrdered: 'Who ordered it', egItem: 'e.g. Running shoes',
     valueUsd: 'Value ($)', register: 'Register', regMany: 'Register many at once',
@@ -597,9 +599,9 @@ const L = {
     su_btn: 'إرسال الطلب', backSignin: 'العودة إلى تسجيل الدخول', haveAcc: 'لديك حساب؟',
     e_company: 'أدخل اسم شركتك.', e_contact: 'أدخل اسمك.', e_phone: 'أدخل رقم واتساب.', e_email: 'أدخل بريداً إلكترونياً صحيحاً.',
     e_city: 'أدخل مدينتك.', e_pass: 'يجب أن تكون كلمة المرور 8 أحرف على الأقل.', e_pass2: 'كلمتا المرور غير متطابقتين.', e_emailUsed: 'يوجد طلب حساب بهذا البريد مسبقاً.',
-    st_pending_t: 'تم إرسال الطلب', st_pending: n => `شكراً لك. ستراجع MySpace طلبك خلال يوم عمل واحد عادةً، وسنراسلك على واتساب على الرقم ${n}.`,
+    st_pending_t: 'تم إرسال الطلب', st_pending: () => `شكراً لك. ستراجع MySpace طلبك خلال يوم عمل واحد عادةً، وسنرسل لك بريداً إلكترونياً عند الموافقة عليه. لأي سؤال راسلنا على واتساب: ${WA}.`,
     st_approved_t: 'تمت الموافقة على حسابك', st_approved: c => `رمز العميل الخاص بك هو <b>${c}</b>. يضعه زبائنك على كل طلب يرسلونه إلى المستودع.`, goPortal: 'افتح بوابتي',
-    st_rejected_t: 'لم تتم الموافقة على الطلب', st_rejected: 'يرجى التواصل مع MySpace على واتساب لمعرفة التفاصيل.',
+    st_rejected_t: 'لم تتم الموافقة على الطلب', st_rejected: `يرجى التواصل مع MySpace على واتساب ${WA} لمعرفة التفاصيل.`,
     st_demo: 'تجريبي: ادخل كموظف مستودع للموافقة على هذا الطلب أو رفضه.',
     req_title: 'طلبات عملاء جدد', req_sub: 'الموافقة تُنشئ الحساب وتعطي العميل رمزاً خاصاً.', suiteCode: 'رمز العميل',
     approve: 'موافقة', decline: 'رفض', requested: 'تاريخ الطلب', contactL: 'جهة الاتصال',
@@ -632,7 +634,7 @@ const L = {
     tip_shipments: ['اختر العميل، وحدّد الطرود، ثم أنشئ الشحنة.', 'اطبع قائمة التغليف وملصقات الصناديق، ثم سجّل الشحن مع رقم البوليصة أو الحاوية.', 'سجّل الوصول عندما تصل الشحنة إلى العراق.'],
     tip_billing: ['ضع أسعار كل عميل مرة واحدة. كل شحنة تُفوتر عند مغادرتها.', 'افتح الفاتورة لطباعتها أو حفظها كـ PDF.', 'سجّل الفاتورة كمدفوعة عند وصول المبلغ.'],
     tip_reports: ['اختر شهراً لترى الكيلوغرامات المشحونة والمبالغ المفوترة لكل عميل.', 'الطرود التي تنتظر طويلاً تظهر في الأسفل.'],
-    tip_overview: ['أعطِ زبائنك العنوان الموجود في هذه الصفحة مع رمزك.', 'هذه التحديثات تصلك أيضاً على واتساب.'],
+    tip_overview: ['أعطِ زبائنك العنوان الموجود في هذه الصفحة مع رمزك.', `لأي سؤال عن طرد، راسل المستودع على واتساب: ${WA}.`],
     tip_cpackages: ['سجّل أرقام التتبع قبل وصولها لنطابقها معك فوراً.', 'لديك الكثير؟ الصقها من Excel في "تسجيل عدة طرود دفعة واحدة".', 'اضغط على رقم التتبع لعرض الصور والسجل.'],
     tip_cshipments: ['كل شحنة تعرض مراحلها وقائمة محتوياتها.', 'افتح الفاتورة من هنا أو من تبويب الفواتير.'],
     tip_invoices: ['رصيدك هو مجموع الفواتير غير المدفوعة.', 'اضغط "عرض" لطباعة الفاتورة أو حفظها كـ PDF.'],
@@ -660,7 +662,7 @@ const L = {
     th_onway: 'في الطريق', th_balance: 'الرصيد المستحق', createShipment: 'إنشاء شحنة',
     attn: 'تحتاج إلى متابعة: طرود مجهولة المالك', th_tracking: 'رقم التتبع', th_received: 'تاريخ الاستلام', nameOnLabel: 'الاسم على الملصق',
     assignTo: 'إسناد إلى عميل', assign: 'إسناد', noUnknown: 'لا توجد طرود مجهولة. كل طرد له مالك.',
-    msgsTitle: 'الرسائل المرسلة إلى العملاء', msgsSub: 'في النظام الفعلي تُرسل هذه الرسائل تلقائياً عبر واتساب.', internal: 'داخلي',
+    msgsTitle: 'الرسائل المرسلة إلى العملاء', msgsSub: 'يرى العملاء هذه التحديثات في بوابتهم. لا تُرسل عبر واتساب أو البريد الإلكتروني.', internal: 'داخلي',
     r_title: 'استلام الطرود', r_sub: 'امسح الباركود أو اكتب رقم التتبع. الطرود المسجّلة مسبقاً تُطابَق مع عميلها تلقائياً.',
     r_ph: 'امسح أو اكتب رقم التتبع', find: 'بحث', tryOne: 'جرّب رقماً متوقّعاً:', aNew: 'رقم جديد',
     matchFound: n => `تمت المطابقة: ${n}`, customer: 'الزبون', item: 'المحتوى', declared: 'القيمة المصرّح بها', carrier: 'شركة النقل',
@@ -692,7 +694,7 @@ const L = {
     c_onway_sub: n => `${n} طرود متجهة إلى العراق`, c_balance: 'الرصيد المستحق', c_balance_sub: 'فواتير غير مدفوعة',
     addrTitle: 'عنوان مستودعك', addrHelp: c => `أعطِ هذا العنوان لزبائنك. رمز العميل <b>${c}</b> يخبرنا أن الطرد لك.`,
     addrNote: 'أضف رمز العميل دائماً، وإلا لن نعرف أن الطرد لك.', copyAddr: 'نسخ العنوان', latest: 'آخر التحديثات',
-    waNote: p => `تصلك هذه التحديثات أيضاً على واتساب على الرقم ${p}.`, noUpdates: 'لا توجد تحديثات بعد.',
+    waNote: () => `لأي سؤال، راسل المستودع على واتساب: ${WA}.`, noUpdates: 'لا توجد تحديثات بعد.',
     cp_title: 'طرودي', cp_sub: 'سجّل أرقام التتبع قبل وصول الطرود لنطابقها معك فوراً.',
     regOne: 'تسجيل طرد', trackingNo: 'رقم التتبع', whoOrdered: 'من طلبه', egItem: 'مثال: حذاء رياضي',
     valueUsd: 'القيمة ($)', register: 'تسجيل', regMany: 'تسجيل عدة طرود دفعة واحدة',
@@ -1660,7 +1662,7 @@ function renderModal() {
   el.hidden = false;
 }
 
-const WH_ADDR = '1417 Cedarbird Dr · Little Elm, TX 75068-8562 · USA';
+const WH_ADDR = '1417 Cedarbird Dr · Little Elm, TX 75068-8562 · USA · WhatsApp +1 281 253 1244';
 function letterhead(title, meta) {
   return `<header class="phead"><div class="pbrand"><span class="mark" aria-hidden="true"></span><div><b>MYSPACE</b><div class="psm" dir="ltr">${WH_ADDR}</div></div></div>
     <div class="pmeta"><h1>${title}</h1>${meta.map(([k, v]) => `<div><span>${k}</span> <b>${v}</b></div>`).join('')}</div></header>`;
