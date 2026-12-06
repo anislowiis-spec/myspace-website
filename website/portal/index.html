@@ -484,7 +484,8 @@ const L = {
     printDoc: 'Print or save as PDF', printHint: 'In the print window, choose "Save as PDF" to get a file. If nothing opens, press Ctrl+P.',
     invoiceBtn: 'Invoice', packingBtn: 'Packing list', labelsBtn: 'Box labels', view: 'View',
     d_invoice: 'Invoice', d_packing: 'Packing list', billTo: 'Bill to', shipTo: 'Ship to', invNo: 'Invoice no.', issued: 'Issued', dateL: 'Date',
-    dueNote: 'Please include the invoice number with your payment.', description: 'Description', qty: 'Quantity', rate: 'Rate', amount: 'Amount',
+    dueNote: 'Amounts are in US dollars. Payment is in cash, in US dollars or Iraqi dinars (IQD). Please give the invoice number when you pay.',
+    payNote: 'Payment: cash, in US dollars or Iraqi dinars (IQD). Please give the invoice number when you pay.', description: 'Description', qty: 'Quantity', rate: 'Rate', amount: 'Amount',
     handlingLine: 'Handling', paidStamp: 'PAID', unpaidStamp: 'UNPAID', draftStamp: 'DRAFT', pkgsIn: 'Packages in this shipment',
     thanks: 'Thank you for your business.', sampleDoc: 'Prototype · sample data', packedBy: 'Packed by', checkedBy: 'Checked by', iraq: 'Iraq',
     tip_dashboard: ['Unknown packages show a red number. Assign each one to its client.', 'Use Create shipment when a client has packages waiting.', 'Every update you make is sent to the client automatically.'],
@@ -625,7 +626,8 @@ const L = {
     printDoc: 'طباعة أو حفظ كـ PDF', printHint: 'في نافذة الطباعة اختر "حفظ كـ PDF" للحصول على ملف. إذا لم تُفتح النافذة اضغط Ctrl+P.',
     invoiceBtn: 'الفاتورة', packingBtn: 'قائمة التغليف', labelsBtn: 'ملصقات الصناديق', view: 'عرض',
     d_invoice: 'فاتورة', d_packing: 'قائمة التغليف', billTo: 'الفاتورة إلى', shipTo: 'الشحن إلى', invNo: 'رقم الفاتورة', issued: 'تاريخ الإصدار', dateL: 'التاريخ',
-    dueNote: 'يرجى ذكر رقم الفاتورة عند الدفع.', description: 'البيان', qty: 'الكمية', rate: 'السعر', amount: 'المبلغ',
+    dueNote: 'المبالغ بالدولار الأمريكي. الدفع نقداً بالدولار الأمريكي أو بالدينار العراقي. يرجى ذكر رقم الفاتورة عند الدفع.',
+    payNote: 'الدفع: نقداً بالدولار الأمريكي أو بالدينار العراقي. يرجى ذكر رقم الفاتورة عند الدفع.', description: 'البيان', qty: 'الكمية', rate: 'السعر', amount: 'المبلغ',
     handlingLine: 'رسوم المناولة', paidStamp: 'مدفوعة', unpaidStamp: 'غير مدفوعة', draftStamp: 'مسودة', pkgsIn: 'الطرود في هذه الشحنة',
     thanks: 'شكراً لتعاملكم معنا.', sampleDoc: 'نموذج تجريبي · بيانات تجريبية', packedBy: 'غلّفه', checkedBy: 'دقّقه', iraq: 'العراق',
     tip_dashboard: ['الطرود المجهولة تظهر برقم أحمر. أسند كل طرد إلى عميله.', 'استخدم "إنشاء شحنة" عندما تكون لدى العميل طرود بانتظار الشحن.', 'كل تحديث تقوم به يُرسل إلى العميل تلقائياً.'],
@@ -1568,6 +1570,7 @@ function vCShipments() {
 function vInvoices() {
   const list = S.shipments.filter(s => s.client === U.client).reverse();
   return `${head(t('tab_invoices'), t('inv_sub', money(balance(U.client))), 'invoices')}
+    <p class="sm muted">${t('payNote')}</p>
     <section class="card">${list.length ? `<div class="tbl"><table>
       <thead><tr><th>${t('th_invoice')}</th><th>${t('th_shipped')}</th><th>${t('th_method')}</th><th class="num">${t('th_packages')}</th><th class="num">${t('th_billed')}</th><th class="num">${t('th_rate')}</th><th class="num">${t('th_handling')}</th><th class="num">${t('th_amount')}</th><th>${t('th_status')}</th><th></th></tr></thead>
       <tbody>${list.map(sh => { const c = charge(sh); return `<tr><td class="mono">${sh.id}</td><td>${date(sh.shipped)}</td><td>${t('m_' + sh.method)}</td><td class="num">${c.n}</td><td class="num">${kg(c.bill)}</td><td class="num">${t('perKg', money(c.rate))}</td><td class="num">${money(c.handling)}</td><td class="num"><b>${money(c.total)}</b></td><td>${invPill(sh)}</td><td>${invoiceState(sh) === 'draft' ? '' : `<button type="button" class="btn sm" data-action="doc" data-k="invoice" data-v="${sh.id}">${t('view')}</button>`}</td></tr>`; }).join('')}</tbody>
@@ -1685,7 +1688,7 @@ function docHTML(kind, sh) {
       <h3>${t('pkgsIn')}</h3>
       <table class="ptbl"><thead><tr><th class="num">#</th><th>${t('th_tracking')}</th><th>${t('th_customer')}</th><th>${t('th_item')}</th><th class="num">${t('th_weight')}</th></tr></thead><tbody>${pkgRows(false)}</tbody></table>
       <p class="pfoot">${t('dueNote')} ${t('thanks')}</p>
-      <p class="psm">${t('sampleDoc')}</p>
+      ${REAL ? '' : `<p class="psm">${t('sampleDoc')}</p>`}
     </article>`;
   }
   if (kind === 'packing') {
@@ -1697,7 +1700,7 @@ function docHTML(kind, sh) {
         <tr class="tot"><td colspan="4">${t('total')} · ${t('nPackages', c.n)}</td><td class="num">${money(ps.reduce((a, p) => a + (+p.value || 0), 0))}</td><td class="num">${kg(c.w)}</td></tr>
       </tbody></table>
       <div class="sign"><div>${t('packedBy')}</div><div>${t('checkedBy')}</div><div>${t('dateL')}</div></div>
-      <p class="psm">${t('sampleDoc')}</p>
+      ${REAL ? '' : `<p class="psm">${t('sampleDoc')}</p>`}
     </article>`;
   }
   /* Box labels: always English, left to right, with the client's Arabic name too */
