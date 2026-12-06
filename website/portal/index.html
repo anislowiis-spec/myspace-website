@@ -554,6 +554,8 @@ const L = {
     inIqd: (r) => `Total in Iraqi dinars (${r} IQD = $1)`, iqd: n => `${n} IQD`, e_iqd: 'The dinar rate must be a number above 0, or empty.',
     rMonthly: 'Monthly warehousing ($)', monthlyHelp: 'Optional. A fixed monthly warehousing fee, on top of the shipment charges. It is shown to you and to the client, but it is not added to invoices or the balance; collect it separately.',
     perMonth: n => `+ ${n}/month warehousing`, monthlyNote: n => `Monthly warehousing fee: <b>${n}</b> per month, paid separately from these invoices.`, e_monthly: 'The monthly fee must be a number, or empty.',
+    bk_title: 'Backup', bk_sub: 'Download a copy of all portal data to keep on your computer: clients, prices, packages, shipments, invoices, updates and accounts. Do this about once a month and keep the file somewhere safe, like Google Drive.',
+    bk_btn: 'Export all data', bk_busy: 'Preparing…', bk_note: 'Package photos are not inside this file; they stay in the portal.', t_backup: n => `Backup downloaded: ${n}`, e_backup: 'The backup could not be made. Check your internet connection and try again.',
     noRates: n => `Set the prices for ${n} first. Every client has their own prices.`, setPrices: 'Set prices', e_rates: 'Enter all three prices.', noClients: 'No clients yet. Approve a sign-up request first.',
     formula: 'Charge = weight (minimum 1 kg) × rate + handling × number of packages.', balByClient: 'Balance by client', invoices: 'Invoices',
     th_method: 'Method', th_packages: 'Packages', th_billed: 'Billed weight', th_amount: 'Amount', issuedWhenShipped: 'Issued when shipped',
@@ -700,6 +702,8 @@ const L = {
     inIqd: (r) => `المجموع بالدينار العراقي (${r} دينار = 1$)`, iqd: n => `${n} دينار`, e_iqd: 'سعر الصرف يجب أن يكون رقماً أكبر من صفر، أو فارغاً.',
     rMonthly: 'رسوم التخزين الشهرية ($)', monthlyHelp: 'اختياري. رسوم تخزين شهرية ثابتة، إضافة إلى رسوم الشحنات. تظهر لك وللعميل، لكنها لا تُضاف إلى الفواتير أو الرصيد؛ تُحصَّل بشكل منفصل.',
     perMonth: n => `+ ${n} شهرياً للتخزين`, monthlyNote: n => `رسوم التخزين الشهرية: <b>${n}</b> شهرياً، تُدفع بشكل منفصل عن هذه الفواتير.`, e_monthly: 'رسوم التخزين الشهرية يجب أن تكون رقماً، أو فارغة.',
+    bk_title: 'النسخة الاحتياطية', bk_sub: 'نزّل نسخة من كل بيانات البوابة لتحتفظ بها على جهازك: العملاء والأسعار والطرود والشحنات والفواتير والتحديثات والحسابات. افعل ذلك مرة في الشهر تقريباً واحفظ الملف في مكان آمن مثل Google Drive.',
+    bk_btn: 'تصدير كل البيانات', bk_busy: 'جارٍ التحضير…', bk_note: 'صور الطرود ليست داخل هذا الملف؛ تبقى في البوابة.', t_backup: n => `تم تنزيل النسخة الاحتياطية: ${n}`, e_backup: 'تعذّر إنشاء النسخة الاحتياطية. تحقق من اتصال الإنترنت وحاول مرة أخرى.',
     noRates: n => `حدّد أسعار ${n} أولاً. لكل عميل أسعاره الخاصة.`, setPrices: 'تحديد الأسعار', e_rates: 'أدخل الأسعار الثلاثة.', noClients: 'لا يوجد عملاء بعد. وافق على طلب تسجيل أولاً.',
     formula: 'المبلغ = الوزن (1 كغ كحد أدنى) × السعر + رسوم المناولة × عدد الطرود.', balByClient: 'الرصيد حسب العميل', invoices: 'الفواتير',
     th_method: 'الطريقة', th_packages: 'الطرود', th_billed: 'الوزن المحتسب', th_amount: 'المبلغ', issuedWhenShipped: 'تصدر عند الشحن',
@@ -1642,6 +1646,12 @@ function vReports() {
         <thead><tr><th>${t('th_tracking')}</th><th>${t('th_client')}</th><th>${t('th_item')}</th><th class="num">${t('th_weight')}</th><th>${t('th_received')}</th><th>${t('th_waiting')}</th><th></th></tr></thead>
         <tbody>${waiting.map(p => { const d = daysSince(p.received); return `<tr><td>${trLink(p)}</td><td>${p.client ? `<span class="code">${p.client}</span>${esc(clientName(p.client))}` : pPill('unknown')}</td><td>${bdi(p.desc)}</td><td class="num">${kg(p.weight)}</td><td>${date(p.received)}</td><td>${pill(t('days', d), d >= 14 ? '--bad' : '--warn')}</td><td>${p.client ? `<button type="button" class="btn sm" data-action="goship" data-v="${p.client}">${t('createShipment')}</button>` : ''}</td></tr>`; }).join('')}</tbody>
       </table></div>` : empty(t('noWait', t('days', U.waitDays)))}
+    </section>
+    <section class="card">
+      <h3>${t('bk_title')}</h3>
+      <p class="sm muted">${t('bk_sub')}</p>
+      <div class="row"><button type="button" class="btn primary" data-action="exportAll">${t('bk_btn')}</button></div>
+      <p class="sm muted">${t('bk_note')}</p>
     </section>`;
 }
 
@@ -1803,6 +1813,30 @@ const A = {
   textSize() {
     if (isBig()) delete document.documentElement.dataset.size; else document.documentElement.dataset.size = 'lg';
     try { localStorage.setItem(SIZE_KEY, isBig() ? 'lg' : ''); } catch (e) {} render();
+  },
+  async exportAll(b) {
+    const label = b.textContent; b.disabled = true; b.textContent = t('bk_busy');
+    try {
+      let tables;
+      if (REAL) {
+        // read every row, 1000 at a time (the server's page size)
+        const every = async tbl => { const out = []; for (let i = 0; ; i += 1000) {
+          const {data, error} = await sb.from(tbl).select('*').range(i, i + 999); if (error) throw error;
+          out.push(...data); if (data.length < 1000) return out; } };
+        tables = {};
+        for (const tbl of ['clients', 'profiles', 'packages', 'shipments', 'activity', 'settings']) tables[tbl] = await every(tbl);
+      } else {
+        const noPics = p => ({...p, photos: (p.photos || []).map(x => String(x).startsWith('data:') ? '(photo)' : x)});
+        tables = {clients: S.clients, packages: S.packages.map(noPics), shipments: S.shipments, activity: S.log || []};
+      }
+      const name = `myspace-backup-${TODAY}.json`;
+      const file = JSON.stringify({app: 'MySpace Warehouse portal', exported_at: new Date().toISOString(), demo: !REAL,
+        counts: Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, v.length])), tables}, null, 2);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([file], {type: 'application/json'})); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      toast(t('t_backup', name));
+    } catch (e) { console.error(e); toast(t('e_backup'), true); }
+    finally { b.disabled = false; b.textContent = label; }
   },
   go(b) { if (isW()) U.tab = b.dataset.v; else U.ctab = b.dataset.v; render(); window.scrollTo(0, 0); },
   clearFilters() { U.filter = {client: 'all', status: 'all', q: ''}; render(); },

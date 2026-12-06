@@ -141,3 +141,9 @@ Unpaid invoices follow the current rate; marking an invoice paid keeps the rate 
 Run `supabase/monthly.sql` once (already at the end of `schema.sql`; already done on the live project).
 In Billing → Prices by client, the optional "Monthly warehousing ($)" box records a fixed monthly fee charged on top of shipments.
 It is shown to you (Balance by client) and to that client (Invoices page), but it is not added to invoices or the balance.
+
+## 12. Backups you keep yourself
+
+Reports → Backup → **Export all data** (staff only) downloads `myspace-backup-YYYY-MM-DD.json` with every row of clients, profiles, packages, shipments, activity and settings.
+Do it about once a month and keep the file in Google Drive or similar. Package photos are not in the file (they stay in Supabase Storage).
+Supabase Pro also keeps 7 daily database backups (Dashboard → Database → Backups); those do not include photo files.
